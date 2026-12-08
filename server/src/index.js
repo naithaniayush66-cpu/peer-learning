@@ -36,16 +36,16 @@ function issue(res, userId) {
     const token = jwt.sign({}, secret, { subject: String(userId), expiresIn: '7d' });
     res.cookie('peer_session', token, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 7 * 86400000, path: '/' });
 }
-const emailSchema = z.string().trim().email().max(200);
+const emailSchema = z.email().max(200);
 const registerSchema = z.object({ email: emailSchema, password: z.string().min(8).max(100), name: z.string().trim().min(2).max(80), university: z.string().trim().min(2).max(120) });
-const sessionSchema = z.object({ subject: z.string().trim().min(2).max(100), title: z.string().trim().min(3).max(120), description: z.string().max(600).default(''), startsAt: z.string().datetime(), duration: z.number().int().min(15).max(240), mode: z.enum(['online', 'in-person', 'hybrid']) });
+const sessionSchema = z.object({ subject: z.string().trim().min(2).max(100), title: z.string().trim().min(3).max(120), description: z.string().max(600).default(''), startsAt: z.iso.datetime(), duration: z.number().int().min(15).max(240), mode: z.enum(['online', 'in-person', 'hybrid']) });
 const profileSchema = z.object({ name: z.string().trim().min(2).max(80), university: z.string().trim().max(120), department: z.string().trim().max(100), semester: z.number().int().min(1).max(12), bio: z.string().max(500), role: z.enum(['learner', 'mentor', 'both']), interests: z.array(z.string().max(60)).max(12), teaches: z.array(z.string().max(60)).max(12), learningStyle: z.enum(['visual', 'reading', 'hands-on', 'discussion']), studyMode: z.enum(['online', 'in-person', 'hybrid']), availability: z.array(z.string().max(60)).max(8) });
 const asUser = (id) => publicUser(userById.get(id));
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 app.post('/api/auth/register', (req, res) => {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success)
-        return res.status(400).json({ error: 'Check your details and try again.', fields: parsed.error.flatten().fieldErrors });
+        return res.status(400).json({ error: 'Check your details and try again.', fields: z.flattenError(parsed.error).fieldErrors });
     const { email, password, name, university } = parsed.data;
     try {
         const result = db.prepare('INSERT INTO users (email,password_hash,name,university) VALUES (?,?,?,?)').run(email.toLowerCase(), bcrypt.hashSync(password, 12), name, university);
@@ -111,7 +111,7 @@ app.get('/api/sessions', auth, (req, res) => {
 app.post('/api/sessions', auth, (req, res) => {
     const parsed = sessionSchema.safeParse(req.body);
     if (!parsed.success)
-        return res.status(400).json({ error: 'Check the session details.', fields: parsed.error.flatten().fieldErrors });
+        return res.status(400).json({ error: 'Check the session details.', fields: z.flattenError(parsed.error).fieldErrors });
     const s = parsed.data;
     const result = db.prepare('INSERT INTO sessions (host_id,subject,title,description,starts_at,duration,mode) VALUES (?,?,?,?,?,?,?)').run(req.userId, s.subject, s.title, s.description, s.startsAt, s.duration, s.mode);
     res.status(201).json({ id: Number(result.lastInsertRowid) });
@@ -137,12 +137,12 @@ app.delete('/api/sessions/:id', auth, (req, res) => {
 app.patch('/api/profile', auth, (req, res) => {
     const parsed = profileSchema.safeParse(req.body);
     if (!parsed.success)
-        return res.status(400).json({ error: 'Check the profile details.', fields: parsed.error.flatten().fieldErrors });
+        return res.status(400).json({ error: 'Check the profile details.', fields: z.flattenError(parsed.error).fieldErrors });
     const p = parsed.data;
     db.prepare('UPDATE users SET name=?,university=?,department=?,semester=?,bio=?,role=?,interests=?,teaches=?,learning_style=?,study_mode=?,availability=? WHERE id=?').run(p.name, p.university, p.department, p.semester, p.bio, p.role, JSON.stringify(p.interests), JSON.stringify(p.teaches), p.learningStyle, p.studyMode, JSON.stringify(p.availability), req.userId);
     res.json({ user: asUser(req.userId) });
 });
-const teacherSchema = z.object({ fullName: z.string().trim().min(2).max(80), collegeEmail: emailSchema, department: z.string().trim().min(2).max(100), academicYear: z.string().trim().min(1).max(30), topics: z.array(z.object({ name: z.string().trim().min(2).max(60), experience: z.enum(['Beginner','Intermediate','Advanced']) })).min(1).max(12), skills: z.string().max(500), language: z.string().trim().min(2).max(60), teachingMode: z.enum(['online','in-person','hybrid']), availability: z.array(z.string().max(80)).max(14), intro: z.string().trim().min(20).max(600), linkedinUrl: z.union([z.literal(''), z.string().url().refine(v => /^https?:\/\/(www\.)?linkedin\.com\/in\/[\w%-]+\/?$/i.test(v), 'Enter a LinkedIn profile URL.')]) });
+const teacherSchema = z.object({ fullName: z.string().trim().min(2).max(80), collegeEmail: emailSchema, department: z.string().trim().min(2).max(100), academicYear: z.string().trim().min(1).max(30), topics: z.array(z.object({ name: z.string().trim().min(2).max(60), experience: z.enum(['Beginner','Intermediate','Advanced']) })).min(1).max(12), skills: z.string().max(500), language: z.string().trim().min(2).max(60), teachingMode: z.enum(['online','in-person','hybrid']), availability: z.array(z.string().max(80)).max(14), intro: z.string().trim().min(20).max(600), linkedinUrl: z.union([z.literal(''), z.url().refine(v => /^https?:\/\/(www\.)?linkedin\.com\/in\/[\w%-]+\/?$/i.test(v), 'Enter a LinkedIn profile URL.')]) });
 const questionBank = {
   'Data Structures': [{ q: 'Which structure uses FIFO order?', options: ['Stack', 'Queue', 'Tree', 'Heap'], answer: 1 }, { q: 'Average lookup time in a hash table is usually:', options: ['O(1)', 'O(n)', 'O(log n)', 'O(n²)'], answer: 0 }, { q: 'Which traversal visits a binary search tree in sorted order?', options: ['Preorder', 'Postorder', 'Inorder', 'Level order'], answer: 2 }],
   'Algorithms': [{ q: 'What is the time complexity of binary search on a sorted array?', options: ['O(n)', 'O(log n)', 'O(n log n)', 'O(1)'], answer: 1 }, { q: 'Which algorithm finds shortest paths with non-negative edge weights?', options: ['Kruskal', 'Dijkstra', 'DFS', 'Topological sort'], answer: 1 }, { q: 'Merge sort has which worst-case complexity?', options: ['O(n²)', 'O(log n)', 'O(n log n)', 'O(n)'], answer: 2 }],
@@ -152,7 +152,7 @@ const verifiedThreshold = Number(process.env.TEACHER_VERIFIED_THRESHOLD || 80);
 const provisionalThreshold = Number(process.env.TEACHER_PROVISIONAL_THRESHOLD || 60);
 app.post('/api/teacher/application', auth, (req, res) => {
     const parsed = teacherSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: 'Check the application details.', fields: parsed.error.flatten().fieldErrors });
+    if (!parsed.success) return res.status(400).json({ error: 'Check the application details.', fields: z.flattenError(parsed.error).fieldErrors });
     const a = parsed.data;
     db.prepare(`INSERT INTO teacher_applications (user_id,full_name,college_email,department,academic_year,topics,skills,language,teaching_mode,availability,intro,linkedin_url,status,verification_status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'Assessment Required',?) ON CONFLICT(user_id) DO UPDATE SET full_name=excluded.full_name,college_email=excluded.college_email,department=excluded.department,academic_year=excluded.academic_year,topics=excluded.topics,skills=excluded.skills,language=excluded.language,teaching_mode=excluded.teaching_mode,availability=excluded.availability,intro=excluded.intro,linkedin_url=excluded.linkedin_url,status=CASE WHEN teacher_applications.status='Verified Teacher' THEN teacher_applications.status ELSE 'Assessment Required' END,verification_status=CASE WHEN excluded.linkedin_url='' THEN 'Not Verified' ELSE 'Verification Pending' END,updated_at=CURRENT_TIMESTAMP`).run(req.userId,a.fullName,a.collegeEmail,a.department,a.academicYear,JSON.stringify(a.topics),a.skills,a.language,a.teachingMode,JSON.stringify(a.availability),a.intro,a.linkedinUrl,a.linkedinUrl ? 'Verification Pending' : 'Not Verified');
     res.status(201).json({ application: db.prepare('SELECT * FROM teacher_applications WHERE user_id=?').get(req.userId) });
