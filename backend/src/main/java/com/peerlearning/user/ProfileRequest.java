@@ -1,0 +1,3 @@
+package com.peerlearning.user;
+import jakarta.validation.constraints.*;import java.util.List;
+public record ProfileRequest(@NotBlank @Size(min=2,max=80) String name,@NotNull @Size(max=120) String university,@NotNull @Size(max=100) String department,@NotNull @Min(1) @Max(12) Integer semester,@NotNull @Size(max=500) String bio,@NotBlank @Pattern(regexp="learner|mentor|both") String role,@NotNull @Size(max=12) List<@Size(max=60) String> interests,@NotNull @Size(max=12) List<@Size(max=60) String> teaches,@NotBlank @Pattern(regexp="visual|reading|hands-on|discussion") String learningStyle,@NotBlank @Pattern(regexp="online|in-person|hybrid") String studyMode,@NotNull @Size(max=8) List<@Size(max=60) String> availability){}

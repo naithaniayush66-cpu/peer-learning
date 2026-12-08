@@ -1,0 +1,6 @@
+package com.peerlearning.peer;import jakarta.validation.constraints.*;import org.springframework.security.core.annotation.AuthenticationPrincipal;import org.springframework.web.bind.annotation.*;import java.util.*;
+@RestController @RequestMapping("/api/v1") public class PeerController{private final PeerService peers;public PeerController(PeerService p){peers=p;}
+ @GetMapping("/peers")Map<String,Object> search(@AuthenticationPrincipal Long me,@RequestParam(defaultValue="")String q,@RequestParam(defaultValue="")String subject,@RequestParam(required=false)Integer semester){List<Map<String,Object>> p=peers.search(me,q,subject,semester);return Map.of("peers",p,"total",p.size());}
+ @PostMapping("/connections/{peerId}")@org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.CREATED)Map<String,Boolean> create(@AuthenticationPrincipal Long me,@PathVariable Long peerId){peers.request(me,peerId);return Map.of("ok",true);}
+ @GetMapping("/connections")Map<String,Object> list(@AuthenticationPrincipal Long me){return Map.of("connections",peers.all(me));}
+ @PatchMapping("/connections/{id}")Map<String,Boolean> respond(@AuthenticationPrincipal Long me,@PathVariable Long id,@RequestBody Map<String,String> body){peers.respond(id,me,body.getOrDefault("action",""));return Map.of("ok",true);}}

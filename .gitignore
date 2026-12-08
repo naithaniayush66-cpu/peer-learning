@@ -1,0 +1,13 @@
+node_modules/
+client/dist/
+server/dist/
+server/data/*.sqlite*
+backend/target/
+.idea/
+.env
+**/.env
+*.log
+*.class
+.DS_Store
+Thumbs.db
+/Peer Learning PPT.pdf

@@ -1,0 +1,1 @@
+package com.peerlearning.teacher;import org.springframework.data.jpa.repository.*;import java.util.*;public interface TeacherApplicationRepository extends JpaRepository<TeacherApplication,Long>{Optional<TeacherApplication> findByUserId(Long id);List<TeacherApplication> findByStatusIn(List<String> status);}

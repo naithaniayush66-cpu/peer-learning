@@ -1,0 +1,16 @@
+{
+  "name": "peer-learning-app",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["client", "server"],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"mvn -f backend/pom.xml spring-boot:run\" \"npm:dev --workspace client\"",
+    "dev:legacy": "concurrently -k -n api,web -c blue,green \"npm:dev --workspace server\" \"npm:dev:legacy --workspace client\"",
+    "build": "mvn -f backend/pom.xml -DskipTests package && npm run build --workspace server && npm run build --workspace client",
+    "test:backend": "mvn -f backend/pom.xml test",
+    "db:seed": "npm run db:seed --workspace server",
+    "start": "mvn -f backend/pom.xml spring-boot:run",
+    "start:legacy": "npm run start --workspace server"
+  },
+  "devDependencies": { "concurrently": "^9.1.2" }
+}

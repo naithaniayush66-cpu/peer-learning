@@ -1,0 +1,2 @@
+package com.peerlearning.peer;import org.springframework.data.jpa.repository.*;import org.springframework.data.repository.query.Param;import java.util.*;
+public interface ConnectionRepository extends JpaRepository<ConnectionEntity,Long>{boolean existsBySenderIdAndRecipientId(Long sender,Long recipient);@Query("select c from ConnectionEntity c join fetch c.sender s join fetch c.recipient r where c.recipient.id=:id or c.sender.id=:id order by c.createdAt desc")List<ConnectionEntity> byParticipant(@Param("id")Long id);}
