@@ -180,4 +180,6 @@ Source code: https://github.com/naithaniayush66-cpu/peer-learning (public, main 
 
 ## GitHub Pages preview
 
+Live preview: https://naithaniayush66-cpu.github.io/peer-learning/
+
 The repository deploys a static frontend preview to GitHub Pages on pushes to main. The preview supports client-side navigation, but account, database, and API features require a separately hosted Spring API and PostgreSQL database. Configure the public VITE_API_BASE_URL at build time when an API host is available.
