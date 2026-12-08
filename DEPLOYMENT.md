@@ -49,3 +49,7 @@ The API allows credentialed CORS for the single `CLIENT_ORIGIN`. Never set serve
 ## Repository
 
 The source repository is https://github.com/naithaniayush66-cpu/peer-learning. Connect this repository to Netlify and select the main branch to enable automatic frontend deployments after pushes.
+
+## GitHub Pages frontend preview
+
+The .github/workflows/pages.yml workflow builds and publishes the client to GitHub Pages on each push to main. It uses the /peer-learning/ asset base and hash-based routing. This is a frontend preview only; backend and database features need a separately hosted Spring API and PostgreSQL database. Configure VITE_API_BASE_URL in the workflow environment after an API host is available.
