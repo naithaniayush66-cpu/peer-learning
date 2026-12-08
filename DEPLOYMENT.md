@@ -45,3 +45,7 @@ The API allows credentialed CORS for the single `CLIENT_ORIGIN`. Never set serve
 - CORS errors usually mean `CLIENT_ORIGIN` does not exactly match the browser origin (including scheme and hostname).
 - A blank deep link indicates the SPA fallback was not applied; confirm `netlify.toml` is at the repository root and publish directory is `client/dist`.
 - Never use local/demo credentials in production. The legacy SQLite database is ignored by Git and is not migrated automatically.
+
+## Repository
+
+The source repository is https://github.com/naithaniayush66-cpu/peer-learning. Connect this repository to Netlify and select the main branch to enable automatic frontend deployments after pushes.

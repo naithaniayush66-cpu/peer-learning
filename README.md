@@ -173,3 +173,7 @@ The build compiles/packages Spring, checks legacy server syntax, and bundles Rea
 ## Netlify deployment
 
 Netlify builds the React client from client/dist; the Spring Boot API and PostgreSQL database need a separate HTTPS host. See [DEPLOYMENT.md](./DEPLOYMENT.md) for the Netlify build settings, API environment variables, cookie/CORS configuration, and verification workflow. Set the public VITE_API_BASE_URL in Netlify to the deployed API base ending in /api/v1. Never put server credentials in frontend variables.
+
+## GitHub repository
+
+Source code: https://github.com/naithaniayush66-cpu/peer-learning (public, main branch).
